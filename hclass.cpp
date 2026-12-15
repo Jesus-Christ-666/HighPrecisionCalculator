@@ -997,4 +997,623 @@ const h operator/(const h& xx, const h& yy)
             a.s = "0.";
             a.s.append(a2.size() - a1.size() - 1, '0');
         }
-        for (int count = 0; h(rem) != h(0) && count < h::_hprecdivi; count++)
+        for (int count = 0; h(rem) != h(0) && count < h::_hprecdivi; count++)        {
+            quot = 0;
+            while (rem.s.size() > 1 && rem.s[0] == '0')
+            {
+                rem.s.erase(0, 1);
+            }
+            while (rem >= h(a2))
+            {
+                quot++;
+                rem -= h(a2);
+            }
+            a.s += to_string(quot);
+            rem.s.append("0");
+        }
+    }
+    if (a.s[0] == '0' && a.s[1] != '.')
+    {
+        a.s.erase(0, 1);
+    }
+    if (!possign)
+    {
+        a.s.insert(0, "-");
+    }
+    a.format();
+    return a;
+}
+const h operator%(const h& xx, const h& yy)
+{
+    h x = xx, y = yy;
+    if (!x.vail || !y.vail || y.s == 0)
+    {
+        h a{};
+        a.vail = false;
+        return a;
+    }
+    if (x.s == y.s)
+    {
+        return h(0);
+    }
+    bool subsign = false;
+    if (x.s[0] == '-' && y.s[0] == '-')
+    {
+        x.s.erase(0, 1);
+        y.s.erase(0, 1);
+        subsign = true;
+    }
+    else if (x.s[0] == '-')
+    {
+        x.s.erase(0, 1);
+        subsign = true;
+    }
+    else if (y.s[0] == '-')
+    {
+        y.s.erase(0, 1);
+    }
+    if (x < y)
+    {
+        return xx;
+    }
+    h a = 0;
+    while ((x - a * y) >= y)
+    {
+        a++;
+    }
+    return  subsign ? -(x - a * y) : x - a * y;
+}
+h& operator++(h& xx)
+{
+    if (!xx.vail)
+    {
+        h a{};
+        a.vail = false;
+        return a;
+    }
+    xx = xx + 1;
+    return xx;
+}
+const h operator++(h& xx, int)
+{
+    if (!xx.vail)
+    {
+        h a{};
+        a.vail = false;
+        return a;
+    }
+    h temp(xx);
+    xx = xx + 1;
+    return temp;
+}
+h& operator--(h& xx)
+{
+    if (!xx.vail)
+    {
+        h a{};
+        a.vail = false;
+        return a;
+    }
+    xx = xx - 1;
+    return xx;
+}
+const h operator--(h& xx, int)
+{
+    if (!xx.vail)
+    {
+        h a{};
+        a.vail = false;
+        return a;
+    }
+    h temp(xx);
+    xx = xx - 1;
+    return temp;
+}
+const h abs(const h& x)
+{
+    h a = x;
+    if (!a.vail)
+    {
+        a.vail = false;
+        return a;
+    }
+    if (a.s[0] == '-')
+    {
+        a.s.erase(0, 1);
+    }
+    else
+    {
+        a.s.insert(0, "-");
+    }
+    return a;
+}
+const h sqrt(const h& xx) {
+    h x = xx;
+    if (!x.vail || x < h("0")) {
+        h a;
+        a.vail = false;
+        return a; 
+    }
+    if (x == h("0") || x == h("1")) return x;
+
+    // 拆分整数和小数部分
+    string intPart = x.getint();
+    string decPart = x.getdec();
+
+    // 每两位为一组进行长除法（先处理整数部分）
+    if (intPart.size() % 2 == 1) intPart = "0" + intPart;
+    vector<string> groups;
+    for (size_t i = 0; i < intPart.size(); i += 2)
+        groups.push_back(intPart.substr(i, 2));
+
+    // 附加小数部分，位数足够即可（每两位一组）
+    while (decPart.size() < h::_hprecsqrt)
+        decPart += "0";
+    for (size_t i = 0; i < h::_hprecsqrt; i += 2)
+        groups.push_back(decPart.substr(i, 2));
+
+    string result;
+    h remainder = 0;
+    h currRoot = 0;
+
+    for (const string& group : groups) {
+        remainder *= 100;
+        remainder += h(group);
+
+        // 二分查找：尝试找到当前位数字 d，使得 (currRoot * 20 + d) * d <= remainder
+        int d = 9;
+        while (d >= 0) {
+            h trial = (currRoot * 20 + h(d)) * h(d);
+            if (trial <= remainder) {
+                remainder -= trial;
+                currRoot = currRoot * 10 + h(d);
+                result += char('0' + d);
+                break;
+            }
+            --d;
+        }
+    }
+
+    // 构造结果字符串（整数.小数）
+    size_t dotPos = (intPart.size()) / 2;
+    result.insert(dotPos, ".");
+    h res(result);
+    res.format();
+    return res;
+}
+const h fac(const h& xx)
+{
+    h x = xx;
+    if (!x.vail || x < h("0")||x.s.find('.')!=string::npos)
+    {
+        h a;
+        a.vail = false;
+        return a;
+    }
+    h res=1;
+    for (h count = xx; count > 1; count--)
+    {
+        res *= count;
+    }
+    return res;
+}
+const double h::htod()const
+{
+    if (!this->vail)
+    {
+        return 0.0;
+    }
+    if (*this > h((std::numeric_limits<double>::max)())|| *this < h((std::numeric_limits<double>::lowest)()))
+    {
+        return 0.0;
+    }
+    return stod(this->s);
+}
+const int h::htoi()const
+{
+    if (!this->vail)
+    {
+        return 0;
+    }
+    if (*this > h((std::numeric_limits<int>::max)()) || *this < h((std::numeric_limits<int>::lowest)()))
+    {
+        return 0;
+    }
+    return stoi(this->s);
+}
+const h pow(const h& xx, const h&yy)
+{
+    h x = xx, y = yy;
+    if (!x.vail || !y.vail || y.s.find('.') != string::npos)
+    {
+        h a{};
+        a.vail = false;
+        return a;
+    }
+    if (y == 0)
+    {
+        return h(1);
+    }
+    if (x == 0)
+    {
+        return h(0);
+    }
+    if (x == 1)
+    {
+        return h(1);
+    }
+    if (y < 0)
+    {
+        return 1 / pow(x, -y);
+    }
+    if (y > 0)
+    {
+        h k = 1;
+        for (h cou = 0; cou < y; cou++)
+        {
+            k *= x;
+        }
+    return k;
+    }
+}
+const h to_h(double a)
+{
+   return  h(to_string(a));
+}
+const h to_h(int a)
+{
+   return  h(to_string(a));
+}
+const int/*pair<bool, int>*/ range(int a, int b)
+{
+    // rand() % n  时，它会生成一个[0, n-1]之间的随机整数
+    // rand() % 0 + x 时，它会生成一个[x, x-1]之间的随机整数
+    // rand() % n + x 时，它会生成一个[x, n+x-1]之间的随机整数
+    if (a == b)
+    {
+        return a;
+    }
+    if (b < a)
+    {
+        int c = a;
+        a = b;
+        b = c;
+    }
+    return  rand() % (b - a + 1) + a;
+}
+const string randstring(int ispositive, int isint, int isbig)
+{
+    int isdot;
+    if (ispositive != 1 && ispositive != 0)
+    {
+        ispositive = -1;
+    } 
+    if (isint == 1)
+    {
+        isdot = 0;
+    }  
+    else if (isint == 0)
+    {
+        isdot = 1;
+    }
+    else
+    {
+        isdot = -1;
+    }
+    if (isbig != 1&& isbig != 0)
+    {
+        isbig = -1;
+    }
+    bool subsign = false;  
+    bool setdot = (isdot == 1 ?1:(isdot==0? 0:range(0, 1)));
+    bool seted = false;
+    if (isbig == -1)
+    {
+        int a = range(1, 8);
+        if (a == 3)
+        {
+            isbig = false;
+        }
+        else if (a == 5)
+        {
+            isbig = true;
+        }
+    }
+    if (ispositive == -1)
+    {
+        range(0, 1) ? 0 : subsign = true;
+    }
+    else if (ispositive == 0)
+    {
+        subsign = true;
+    }
+    if (setdot == false && isbig == 0)
+    {
+        return subsign ? "-" + to_string(range(0, 100)) : to_string(range(0, 100));
+    }
+    string ss{};
+    ss.resize(range(1, 10), '0');
+    for (int i = 0; i < ss.size(); i++)
+    {
+        ss[i] = '0' + range(0, 9);
+    }
+    if (isbig == 1)
+    {
+        string str{};
+        str.resize(ss.size() < 6 ? range(5, 20) : range(5, 15), '0');
+        for (int i = 0; i < str.size(); i++)
+        {
+            str[i] = '0' + range(0, 9);
+        }
+        str[range(0, str.size() - 1)] = '0' + range(1, 9);
+        ss.insert(0, str);
+        if (setdot)
+        {
+            string str{};
+            str.resize(range(1, 20), '0');
+            for (int i = 0; i < str.size(); i++)
+            {
+                str[i] = '0' + range(0, 9);
+            }
+            str[range(0, str.size() - 1)] = '0' + range(1, 9);
+            ss += ".";
+            ss += str;
+            seted = true;
+        }
+    }
+    else if (isbig == 0)
+    {
+        string str{};
+        str.resize(range(3, 10), '0');
+        for (int i = 0; i < str.size()*0.5; i++)
+        {
+            str[i] = '0' + (range(1, 3) == range(1, 3) ? 0 : range(1, 9));
+        }
+        for (int i = str.size() * 0.5; i < str.size() ; i++)
+        {
+            str[i] = '0' + (range(1, 5) == range(1, 5) ? 0 : range(0, 9));
+        }
+        if (range(1, 20) == range(1, 20))
+        {
+            for (int i = range(2, 5); i >= 0; i--)
+            {
+                str.insert(0, range(1, 3) == range(1, 3) ? "0" : to_string( range(0, 9)));
+            }
+        }
+        range(1, 3) == range(1, 3) ? str.insert(0, "0", range(1, 3)) : "";
+        ss = "0." + str + ss;
+        ss[range((ss.size() - 1) * 0.75, ss.size() - 1)] = '0' + range(1, 9);
+        seted = true;
+    }
+    if (setdot&&!seted)
+    {
+        ss.insert(range(0, ss.size() - 1), ".");
+    }
+int dotpos = ss.find('.');
+int invailzeropos = 0;
+while (invailzeropos < ss.size() - 1 && ss[invailzeropos] == '0')
+{
+    invailzeropos++;
+}
+ss.erase(0, invailzeropos);
+dotpos -= invailzeropos;
+if (dotpos >= 0)
+{
+    unsigned int count = 0;
+    while (ss.size() - 1 - count > dotpos && ss[ss.size() - 1 - count] == '0')
+    {
+        count++;
+    }
+    if (count != 0)
+    {
+        ss.erase(ss.size() - count, count);
+    }
+}
+if (ss.empty() || (dotpos == 0 && ss.size() == 1))
+{
+    ss = "0";
+}
+else if (dotpos == 0)
+{
+    ss.insert(0, "0");
+}
+else if (dotpos == ss.size() - 1)
+{
+    ss.erase(ss.size() - 1, 1);
+}
+if (subsign == true && ss == "0")
+{
+    ss = randstring(0, !setdot, isbig);
+}
+if (subsign && ss != "0")
+{
+    ss.insert(0, "-");
+}
+if (setdot)
+{
+    if (ss. find(".") == string::npos)
+        ss = randstring(!subsign, 0, isbig);
+}
+    return ss;
+}
+const double randdouble(int ispositive, int isint, int isbig)
+{
+    string s{};
+    do 
+    {
+        s = randstring(ispositive, isint, isbig);
+        if (!(h(s) > h((std::numeric_limits<double>::max)()) || h(s)< h((std::numeric_limits<double>::lowest)())))
+        {
+            break;
+        }
+    } while (1);
+    return stod(s);
+}
+const int randint(int ispositive, int isint, int isbig)
+{
+    string s{};
+    do
+    {
+        s = randstring(ispositive, isint, isbig);
+        if (!(h(s) > h((std::numeric_limits<int>::max)()) || h(s) < h((std::numeric_limits<int>::lowest)())))
+        {
+            break;
+        }
+    } while (1);
+    return stoi(s);
+}
+const h randh(int ispositive, int isint, int isbig)
+{
+    return h(randstring(ispositive, isint, isbig));
+}
+//void setprec(bool isint , int num)
+//{
+//    h::_isint = isint;
+//    if (num < 0)
+//    {
+//        num = -1;
+//    }
+//    h::_hprecision = num;
+//}
+//void endprec()
+//{
+//    h::_hprecision = -1;
+//}
+const h h::getprec(bool isint, int num)const
+{
+    return h(0);
+}
+//{
+//   int formernum = h::_decnum;
+//    h a=*this;
+//    if (!this->vail)
+//    {
+//        a.vail = false;
+//        return a;
+//    }
+//    if (num < 0)
+//    {
+//        return *this;
+//    }
+//    h::_decnum = num;
+//    h res{};
+//    if (isint)
+//    {
+//
+//    }
+//    else
+//    {
+//
+//    }
+//
+//    //h b ;
+//    //if (a.getdec() == "0")
+//    //{
+//    //    b.s += '.';
+//    //    b.s.append(h::_decnum, '0');
+//    //}
+//    //else if (a.getdec().size() < h::_decnum)
+//    //{
+//    //    b.s.append(h::_decnum - a.getdec().size(), '0');
+//    //}
+//    //else if (a.getdec().size() > h::_decnum)
+//    //{
+//    //    if (b.s[b.s.find('.') + h::_decnum + 1] - '0' > 4)//123.456 2 6
+//    //    {
+//    //        b = b.s.substr(0, b.s.find('.') + h::_decnum);
+//    //        string str = "0.";
+//    //        str.append(h::_decnum - 1, '0');
+//    //        str += '1';
+//    //        b += h(str);
+//    //    }
+//    //    else
+//    //    {
+//    //        b = b.s.substr(0, b.s.find('.') + h::_decnum);
+//    //    }
+//    //}
+//    h::_decnum = formernum;
+//        return res;
+//}
+std::string cinstr(int mi, int ma, std::string mention, bool isenterforskip = false)
+{
+    std::string s;
+loop1:
+    std::getline(std::cin, s);
+    system("cls");
+    if (s.empty())
+    {
+        if (isenterforskip)
+        {
+            return "";
+        }
+        if (!mention.empty())
+        {
+            std::cout << mention << std::endl;
+        }
+        goto loop1;
+    }
+    else if (s.size() <= max(std::to_string(ma).size(), std::to_string(mi).size()))
+    {
+        int i = 0;
+        if (s[0] == '-')
+        {
+            if (s.size() == 1)
+            {
+                if (!mention.empty())
+                {
+                    std::cout << mention << std::endl;
+                }
+                goto loop1;
+            }
+            i = 1;
+        }
+        for (; i < s.size(); i++)
+        {
+            if (!(s[i] >= '0' && s[i] <= '9'))
+            {
+                if (!mention.empty())
+                {
+                    std::cout << mention << std::endl;
+                }
+                goto loop1;
+            }
+        }
+    }
+    else
+    {
+        if (!mention.empty())
+        {
+            std::cout << mention << std::endl;
+        }
+        goto loop1;
+    }
+    int num = stoi(s);
+    if (mi <= num && ma >= num)
+    {
+        return s;
+    }
+    if (!mention.empty())
+    {
+        std::cout << mention << std::endl;
+    }
+    goto loop1;
+}
+std::string cinstr(std::vector<std::string> a, std::string mention)
+{
+    std::string s;
+loop1:
+    std::getline(std::cin, s);
+    system("cls");
+    for (int i = 0; i < a.size(); i++)
+    {
+        if (s == a[i])
+        {
+            return s;
+        }
+    }
+    if (!mention.empty())
+    {
+        std::cout << mention << std::endl;
+    }
+    goto loop1;
+}
