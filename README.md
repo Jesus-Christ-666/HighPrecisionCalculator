@@ -53,9 +53,9 @@ int main() {
     h a("12345678901234567890.123");
     h b("2.5");
 
-    std::cout << a + b << '\\n';
-    std::cout << a * b << '\\n';
-    std::cout << a / b << '\\n';
+    std::cout << a + b << std::endl;
+    std::cout << a * b << std::endl;
+    std::cout << a / b << std::endl;
     return 0;
 }
 ```
